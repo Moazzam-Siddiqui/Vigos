@@ -19,7 +19,7 @@ create role authenticated nologin;
 grant usage on schema public, auth, extensions to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 
--- Supabase grants everything on public tables to these roles: RLS is what protects data.
+-- Simulate projects with legacy automatic grants so tests also cover revocations.
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant all on sequences to anon, authenticated;
 alter default privileges in schema public grant execute on functions to anon, authenticated;
