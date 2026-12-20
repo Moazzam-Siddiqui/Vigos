@@ -1,0 +1,140 @@
+"use client";
+
+import { useActionState, useState, useTransition } from "react";
+
+import { type AuthState, authenticate, resendConfirmation } from "./actions";
+
+function ResendButton({ email }: { email: string }) {
+  const [result, setResult] = useState<{ ok?: boolean; error?: string }>({});
+  const [pending, startTransition] = useTransition();
+
+  if (result.ok) {
+    return (
+      <p role="status" className="text-brand-700 text-sm">
+        We sent you another email.
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() => startTransition(async () => setResult(await resendConfirmation(email)))}
+        className="btn-secondary w-full"
+      >
+        {pending ? "Resending…" : "Resend email"}
+      </button>
+      {result.error && (
+        <p role="alert" className="text-sm text-red-700">
+          {result.error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CheckYourEmail({ email, onBack }: { email: string; onBack: () => void }) {
+  return (
+    <div className="card space-y-4 text-center" role="status">
+      <div className="bg-brand-100 text-brand-700 mx-auto grid size-14 place-items-center rounded-full text-2xl">
+        ✉
+      </div>
+      <div>
+        <h2 className="text-xl font-semibold">Check your email</h2>
+        <p className="mt-2 text-sm text-stone-600">
+          We sent a verification link to
+          <strong className="my-1 block wrap-anywhere text-stone-900">{email}</strong>
+          Open the link to activate your account.
+        </p>
+        <p className="mt-2 text-xs text-stone-500">
+          If it hasn’t arrived in a few minutes, check your spam or promotions folder.
+        </p>
+      </div>
+      <ResendButton email={email} />
+      <button
+        type="button"
+        onClick={onBack}
+        className="text-sm text-stone-600 underline hover:text-stone-900"
+      >
+        I’ve verified my email. Sign in
+      </button>
+    </div>
+  );
+}
+
+export function LoginForm() {
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [dismissed, setDismissed] = useState<string | null>(null);
+  const [state, formAction, pending] = useActionState<AuthState, FormData>(authenticate, {});
+
+  if (state.sentTo && dismissed !== state.sentTo) {
+    const email = state.sentTo;
+    return (
+      <CheckYourEmail
+        email={email}
+        onBack={() => {
+          setDismissed(email);
+          setMode("signin");
+        }}
+      />
+    );
+  }
+
+  return (
+    <form action={formAction} className="card space-y-4">
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1 text-sm font-medium">
+        {(["signin", "signup"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => setMode(m)}
+            className={`rounded-lg py-2 ${mode === m ? "bg-white shadow-sm" : "text-stone-500"}`}
+          >
+            {m === "signin" ? "Sign in" : "Create account"}
+          </button>
+        ))}
+      </div>
+      <input type="hidden" name="mode" value={mode} />
+      <div>
+        <label htmlFor="email" className="label">
+          Email
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          className="input"
+        />
+      </div>
+      <div>
+        <label htmlFor="password" className="label">
+          Password
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          minLength={8}
+          autoComplete={mode === "signin" ? "current-password" : "new-password"}
+          className="input"
+        />
+        {mode === "signup" && (
+          <p className="mt-1.5 text-xs text-stone-500">Use at least 8 characters.</p>
+        )}
+      </div>
+      {state.error && (
+        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          {state.error}
+        </p>
+      )}
+      {state.unconfirmed && <ResendButton email={state.unconfirmed} />}
+      <button type="submit" disabled={pending} className="btn-primary w-full py-3">
+        {pending ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
+      </button>
+    </form>
+  );
+}
