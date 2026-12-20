@@ -108,9 +108,23 @@ absolute timestamps. Prices remain in Colombian pesos (COP).
    npm run dev
    ```
 
-3. Open <http://localhost:3000>, create an account, create your business and share
+3. Configure Supabase Auth before creating accounts.
+   - Enable email signups and email confirmation.
+   - Set the local Site URL to `http://localhost:3000` and allow
+     `http://localhost:3000/auth/confirm` as a redirect URL.
+   - For deployment, use your site's HTTPS URL and allow its `/auth/confirm` route.
+   - Configure an email provider under Auth SMTP settings to send to customers.
+     The built-in sender is limited to authorized project team addresses.
+     See [Supabase email delivery](https://supabase.com/docs/guides/auth/auth-smtp).
+   - Use Vigos as the sender name and keep the confirmation template in English.
+
+4. Open <http://localhost:3000>, create an account, create your business and share
    `/b/your-slug`. To enable **Try a booking** on the home page, create a business with the
    address `studio-80` and add a service. The button opens `/b/studio-80`.
+
+Account creation requests a verification email from Supabase. Follow the email link
+to confirm the address and return to Vigos, then sign in. The automated tests use
+local test data and do not send email. The screenshots also use sample business data.
 
 ## Tests
 
