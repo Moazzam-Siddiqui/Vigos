@@ -108,28 +108,19 @@ absolute timestamps. Prices remain in Colombian pesos (COP).
    npm run dev
    ```
 
-3. Configure Supabase Auth before creating accounts.
-   - Enable email signups and email confirmation.
-   - In **Authentication → URL Configuration**, set **Site URL** to your public site,
-     for example `https://your-site.netlify.app`. Under **Redirect URLs**, add
-     `https://your-site.netlify.app/auth/confirm`. Save both changes.
-   - Netlify supplies the primary site address through `URL`. To override it, set
-     `VIGOS_SITE_URL` to your public HTTPS address. For local testing you can also
-     allow `http://localhost:3000/auth/confirm` and open the email on the same computer.
-   - Use `{{ .ConfirmationURL }}` as the confirmation email link. After changing URL
-     settings, request a fresh email. Existing links keep their original destination.
-   - Configure an email provider under Auth SMTP settings to send to customers.
-     The built-in sender is limited to authorized project team addresses.
-     See [Supabase email delivery](https://supabase.com/docs/guides/auth/auth-smtp).
-   - Use Vigos as the sender name and keep the confirmation template in English.
+3. In Supabase Auth, enable email and password signups and turn off **Confirm Email**.
+   New owners go straight to the dashboard after signup. Supabase accepts the email
+   address without checking whether the owner controls that inbox. Vigos uses the
+   signed-in user's ID to control access to each business.
 
 4. Open <http://localhost:3000>, create an account, create your business and share
    `/b/your-slug`. To enable **Try a booking** on the home page, create a business with the
    address `studio-80` and add a service. The button opens `/b/studio-80`.
 
-Account creation requests a verification email from Supabase. Follow the email link
-to confirm the address and return to Vigos, then sign in. The automated tests use
-local test data and do not send email. The screenshots also use sample business data.
+If you later enable email confirmation, set the public **Site URL** in Supabase,
+allow the site's `/auth/confirm` redirect URL and configure
+[email delivery](https://supabase.com/docs/guides/auth/auth-smtp). Netlify supplies
+the site address through `URL`. Set `VIGOS_SITE_URL` to override it.
 
 ## Tests
 
