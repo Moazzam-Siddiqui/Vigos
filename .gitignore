@@ -49,3 +49,6 @@ CLAUDE.md
 # supabase cli
 supabase/.temp
 supabase/.branches
+
+# Local Netlify folder
+.netlify
