@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { confirmationUrl } from "@/lib/confirmation-url";
 import { createClient } from "@/lib/supabase/server";
 import { firstError } from "@/lib/validation";
 
@@ -24,8 +25,7 @@ export type AuthState = {
 const RATE_LIMITED = "We’ve already sent several emails. Wait a few minutes and try again.";
 
 async function confirmUrl() {
-  const origin = (await headers()).get("origin") ?? "";
-  return `${origin}/auth/confirm`;
+  return confirmationUrl((await headers()).get("origin"));
 }
 
 export async function authenticate(_prev: AuthState, formData: FormData): Promise<AuthState> {

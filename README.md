@@ -110,9 +110,14 @@ absolute timestamps. Prices remain in Colombian pesos (COP).
 
 3. Configure Supabase Auth before creating accounts.
    - Enable email signups and email confirmation.
-   - Set the local Site URL to `http://localhost:3000` and allow
-     `http://localhost:3000/auth/confirm` as a redirect URL.
-   - For deployment, use your site's HTTPS URL and allow its `/auth/confirm` route.
+   - In **Authentication → URL Configuration**, set **Site URL** to your public site,
+     for example `https://your-site.netlify.app`. Under **Redirect URLs**, add
+     `https://your-site.netlify.app/auth/confirm`. Save both changes.
+   - Netlify supplies the primary site address through `URL`. To override it, set
+     `VIGOS_SITE_URL` to your public HTTPS address. For local testing you can also
+     allow `http://localhost:3000/auth/confirm` and open the email on the same computer.
+   - Use `{{ .ConfirmationURL }}` as the confirmation email link. After changing URL
+     settings, request a fresh email. Existing links keep their original destination.
    - Configure an email provider under Auth SMTP settings to send to customers.
      The built-in sender is limited to authorized project team addresses.
      See [Supabase email delivery](https://supabase.com/docs/guides/auth/auth-smtp).

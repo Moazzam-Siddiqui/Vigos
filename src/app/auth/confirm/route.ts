@@ -1,5 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { type NextRequest, NextResponse } from "next/server";
+import { redirect } from "next/navigation";
+import type { NextRequest } from "next/server";
 
 import { confirmDestination } from "@/lib/auth-notices";
 import { createClient } from "@/lib/supabase/server";
@@ -23,10 +24,7 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  const noCredentials = !code && !(tokenHash && type);
-  const target = new URL(
-    confirmDestination({ linkError: linkError || (noCredentials && !signedIn), signedIn }),
-    request.nextUrl.origin,
-  );
-  return NextResponse.redirect(target);
+  // Keep the browser's public host even when a proxy uses localhost internally.
+  // A code means Supabase already confirmed the email. A token hash still needs verification.
+  redirect(confirmDestination({ linkError: linkError || (!code && !signedIn), signedIn }));
 }
